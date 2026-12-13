@@ -29,7 +29,7 @@ constexpr int kMinTriggerIntervalMs = 800;
 // frequent smart-home verb, so ignore it when a controllable object appears
 // in the same utterance (e.g. "关闭客厅灯" must not end the conversation).
 bool IsExitCommand(const std::string& text) {
-  static const char* const kExitWords[] = {"再见", "退下", "退出", "关闭"};
+  static const char* const kExitWords[] = {"再见", "拜拜", "退下", "退出", "关闭"};
   static const char* const kControlObjects[] = {
       "灯", "空调", "窗帘", "电视", "音乐", "歌", "音量", "风扇",
       "插座", "净化", "扫地", "播放", "闹钟", "提醒"};
@@ -215,7 +215,7 @@ App::App(config::Config cfg) : cfg_(std::move(cfg)) {
   kLog->info("loaded {} wakeup keyword labels from '{}'", wakeup_keywords.size(),
              cfg_.wakeup.keywords_file);
 
-  kLog->info("exitwords v5: 4 commands enabled");
+  kLog->info("exitwords v7: 5 commands enabled");
   trigger_ = std::make_unique<wakeup::Trigger>(
       std::move(wakeup_keywords),
       [this](const std::string& keyword) {
