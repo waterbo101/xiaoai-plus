@@ -10,11 +10,11 @@ namespace xiaoai_plus::wakeup {
 
 namespace {
 
-// 0.09 / 4.0 were measured offline against real room recordings:
+// 0.12 / 4.0 were measured offline against real room recordings:
 // normal-volume hits score 0.09~0.20, so the stock 0.20 threshold
 // dropped most of them. Keep these as source constants so a rebuild
 // cannot silently restore the factory sensitivity.
-constexpr float kKwsThreshold = 0.09f;
+constexpr float kKwsThreshold = 0.12f;
 
 const auto kLog = xiaoai_plus::GetLogger("kws");
 

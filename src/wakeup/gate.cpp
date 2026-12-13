@@ -6,6 +6,9 @@ namespace xiaoai_plus::wakeup {
 
 namespace {
 const auto kLog = xiaoai_plus::GetLogger("gate");
+// v7: environment speech used to re-arm the gate a few seconds after an exit.
+// Keep a short cooldown so a farewell really stays closed.
+constexpr auto kWakeupCooldown = std::chrono::seconds(6);
 }  // namespace
 
 Gate::Gate(std::chrono::milliseconds timeout, Hooks hooks)
@@ -27,6 +30,11 @@ bool Gate::TryWakeup(const std::string& keyword) {
     std::lock_guard<std::mutex> lock(mu_);
     if (step_ != Step::kIdle) {
       kLog->info("gate reject wakeup: busy");
+      return false;
+    }
+    if (last_disarm_ != std::chrono::steady_clock::time_point{} &&
+        std::chrono::steady_clock::now() - last_disarm_ < kWakeupCooldown) {
+      kLog->info("gate reject wakeup: cooldown");
       return false;
     }
     step_ = Step::kActive;
@@ -63,6 +71,7 @@ void Gate::Disarm(const std::string& reason) {
       return;
     }
     step_ = Step::kIdle;
+    last_disarm_ = std::chrono::steady_clock::now();
     ++timeout_epoch_;
     after = hooks_.after_disarm;
   }
@@ -146,6 +155,7 @@ void Gate::TimeoutLoop() {
     }
 
     step_ = Step::kIdle;
+    last_disarm_ = std::chrono::steady_clock::now();
     ++timeout_epoch_;
     auto after = hooks_.after_disarm;
     lock.unlock();

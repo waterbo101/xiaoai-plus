@@ -45,6 +45,8 @@ class Gate {
   Step step_{Step::kIdle};
   bool is_ai_speaking_{false};
   std::chrono::steady_clock::time_point timeout_deadline_{};
+  // v7: idle 起点，用于退出/超时后的唤醒冷却。
+  std::chrono::steady_clock::time_point last_disarm_{};
   bool closed_{false};
   uint64_t timeout_epoch_{0};
   std::thread timeout_thread_;
