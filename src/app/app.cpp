@@ -206,7 +206,16 @@ App::App(config::Config cfg) : cfg_(std::move(cfg)) {
   aec_ = std::make_unique<dsp::AecWebrtc>(cfg_.audio.sample_rate, 1);
 
   wakeup::Hooks hooks;
-  hooks.after_disarm = [this](const std::string&) { CancelWelcomeTimer(); };
+  // v8: gate timeout/disarm used to leave session_id_ set on the client, so the
+  // next StartSession() short-circuited and every later wakeup stayed silent
+  // until a reboot. Close the upstream session whenever the gate goes idle.
+  hooks.after_disarm = [this](const std::string& reason) {
+    CancelWelcomeTimer();
+    if (client_) {
+      kLog->info("after disarm: finish session ({})", reason);
+      client_->FinishSession(std::chrono::seconds(2));
+    }
+  };
   hooks.on_arm = [this](const std::string& reason) { OnArm(reason); };
 
   gate_ = std::make_unique<wakeup::Gate>(std::chrono::seconds(kWakeupTimeoutSec), hooks);
